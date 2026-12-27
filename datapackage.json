@@ -1,0 +1,546 @@
+{
+  "name": "europe-tourism-nights",
+  "title": "Tourism Nights by European Country, Monthly",
+  "description": "Croatia's hotels, holiday homes and campsites are 40 times busier in August than in January, and nine in ten nights there are spent by guests from abroad. In Germany fewer than one in five are. Nights in 35 European countries, month by month, for many since 2000.",
+  "keywords": [
+    "tourism Europe",
+    "hotel nights",
+    "overnight stays",
+    "foreign tourists",
+    "holiday rentals",
+    "campsites",
+    "Eurostat tourism",
+    "seasonality"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Eurostat, Nights spent at tourist accommodation establishments, monthly (tour_occ_nim)",
+      "path": "https://doi.org/10.2908/TOUR_OCC_NIM"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "maxLagDays": 150,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "monthly": {
+          "key": [
+            "month",
+            "country_code"
+          ],
+          "dateField": "month",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "monthly",
+      "path": "data/monthly.csv",
+      "title": "Nights spent by month and country",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "month",
+          "country_code"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "date",
+            "description": "First day of the month."
+          },
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Two-letter country code (GR for Greece). EU27 is the European Union, EA21 the euro area with its 21 members."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country or area."
+          },
+          {
+            "name": "all_nights",
+            "type": "integer",
+            "description": "Nights guests spent in hotels, holiday homes and campsites. Two people staying three nights make six."
+          },
+          {
+            "name": "foreign_guests",
+            "type": "integer",
+            "description": "Nights spent by guests who live in another country."
+          },
+          {
+            "name": "domestic_guests",
+            "type": "integer",
+            "description": "Nights spent by guests who live in the country."
+          },
+          {
+            "name": "hotels",
+            "type": "integer",
+            "description": "Nights in hotels and similar places."
+          },
+          {
+            "name": "holiday_homes",
+            "type": "integer",
+            "description": "Nights in holiday homes, rented flats, hostels and other short-stay places."
+          },
+          {
+            "name": "campsites",
+            "type": "integer",
+            "description": "Nights on campsites and in caravan parks."
+          },
+          {
+            "name": "nights_12_months",
+            "type": "integer",
+            "description": "All nights in this and the 11 months before. Blank if a month is missing."
+          },
+          {
+            "name": "foreign_share_12_months",
+            "type": "number",
+            "description": "Percent of those nights spent by guests who live in another country."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "foreign-share",
+      "title": "Nine in ten nights in Croatia are spent by foreign guests, but fewer than one in five in Germany",
+      "description": "Share of nights in hotels, holiday homes and campsites spent by guests who live abroad, 12 months to September 2026. Left out for lack of figures: Cyprus, Switzerland and Turkey.",
+      "resources": [
+        "monthly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 640,
+        "transform": [
+          {
+            "calculate": "isDate(datum.month) ? utcFormat(datum.month,'%Y-%m-%d') : toString(datum.month)",
+            "as": "day"
+          },
+          {
+            "filter": "datum.day == '2026-09-01' && indexof([\"CY\", \"CH\", \"TR\"], datum.country_code) < 0"
+          },
+          {
+            "calculate": "toNumber(datum.foreign_share_12_months)",
+            "as": "ch"
+          },
+          {
+            "calculate": "replace(format(abs(datum.ch),'.0f'),'-','−') + '%'",
+            "as": "lab"
+          },
+          {
+            "calculate": "max(datum.ch,0)",
+            "as": "pos"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "bar",
+              "height": {
+                "band": 0.72
+              }
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": [
+                  "Malta",
+                  "Croatia",
+                  "Luxembourg",
+                  "Montenegro",
+                  "Iceland",
+                  "Greece",
+                  "Slovenia",
+                  "Albania",
+                  "Austria",
+                  "North Macedonia",
+                  "Portugal",
+                  "Spain",
+                  "Ireland",
+                  "Latvia",
+                  "Estonia",
+                  "Italy",
+                  "Bulgaria",
+                  "Belgium",
+                  "Serbia",
+                  "European Union",
+                  "Hungary",
+                  "Czechia",
+                  "Netherlands",
+                  "Denmark",
+                  "Lithuania",
+                  "Slovakia",
+                  "Norway",
+                  "France",
+                  "Finland",
+                  "Sweden",
+                  "Poland",
+                  "Romania",
+                  "Germany"
+                ],
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 12,
+                  "labelLimit": 150,
+                  "ticks": false,
+                  "domain": false,
+                  "labelOverlap": false
+                }
+              },
+              "x": {
+                "field": "ch",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% of nights",
+                  "tickCount": 4,
+                  "grid": true
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    112
+                  ]
+                }
+              },
+              "color": {
+                "condition": {
+                  "test": "indexof([\"Germany\", \"European Union\", \"Croatia\"], datum.country) >= 0",
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "lab",
+                  "type": "nominal",
+                  "title": "% of nights"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "fontSize": 12,
+              "fontWeight": 600,
+              "color": "#111827"
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": [
+                  "Malta",
+                  "Croatia",
+                  "Luxembourg",
+                  "Montenegro",
+                  "Iceland",
+                  "Greece",
+                  "Slovenia",
+                  "Albania",
+                  "Austria",
+                  "North Macedonia",
+                  "Portugal",
+                  "Spain",
+                  "Ireland",
+                  "Latvia",
+                  "Estonia",
+                  "Italy",
+                  "Bulgaria",
+                  "Belgium",
+                  "Serbia",
+                  "European Union",
+                  "Hungary",
+                  "Czechia",
+                  "Netherlands",
+                  "Denmark",
+                  "Lithuania",
+                  "Slovakia",
+                  "Norway",
+                  "France",
+                  "Finland",
+                  "Sweden",
+                  "Poland",
+                  "Romania",
+                  "Germany"
+                ],
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 12,
+                  "labelLimit": 150,
+                  "ticks": false,
+                  "domain": false,
+                  "labelOverlap": false
+                }
+              },
+              "x": {
+                "field": "pos",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% of nights",
+                  "tickCount": 4,
+                  "grid": true
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    112
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "august-january",
+      "title": "Croatia is 40 times busier in August than in January",
+      "description": "Nights spent in August 2026 for each night in January 2026. Left out for lack of figures: Cyprus, Switzerland and Turkey.",
+      "resources": [
+        "monthly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 660,
+        "transform": [
+          {
+            "calculate": "isDate(datum.month) ? utcFormat(datum.month,'%Y-%m-%d') : toString(datum.month)",
+            "as": "day"
+          },
+          {
+            "filter": "(datum.day == '2026-08-01' || datum.day == '2026-01-01') && isValid(datum.all_nights) && datum.all_nights !== ''"
+          },
+          {
+            "calculate": "datum.day == '2026-01-01' ? toNumber(datum.all_nights) : null",
+            "as": "b"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "b",
+                "as": "base"
+              }
+            ],
+            "groupby": [
+              "country"
+            ]
+          },
+          {
+            "filter": "datum.day == '2026-08-01' && datum.base > 0"
+          },
+          {
+            "calculate": "toNumber(datum.all_nights)/datum.base",
+            "as": "ch"
+          },
+          {
+            "calculate": "format(datum.ch, datum.ch < 9.95 ? '.1f' : '.0f')",
+            "as": "lab"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "bar",
+              "height": {
+                "band": 0.72
+              }
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": [
+                  "Croatia",
+                  "Greece",
+                  "Montenegro",
+                  "Albania",
+                  "Bulgaria",
+                  "Italy",
+                  "France",
+                  "Luxembourg",
+                  "Slovenia",
+                  "Iceland",
+                  "Romania",
+                  "Denmark",
+                  "European Union",
+                  "Netherlands",
+                  "North Macedonia",
+                  "Ireland",
+                  "Portugal",
+                  "Spain",
+                  "Belgium",
+                  "Sweden",
+                  "Latvia",
+                  "Hungary",
+                  "Norway",
+                  "Germany",
+                  "Czechia",
+                  "Lithuania",
+                  "Poland",
+                  "Estonia",
+                  "Malta",
+                  "Slovakia",
+                  "Serbia",
+                  "Finland",
+                  "Austria"
+                ],
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 12,
+                  "labelLimit": 150,
+                  "ticks": false,
+                  "domain": false,
+                  "labelOverlap": false
+                }
+              },
+              "x": {
+                "field": "ch",
+                "type": "quantitative",
+                "axis": {
+                  "title": "August nights for each January night",
+                  "tickCount": 4,
+                  "grid": true
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    46
+                  ]
+                }
+              },
+              "color": {
+                "condition": {
+                  "test": "datum.country == 'Croatia' || datum.country == 'European Union'",
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "lab",
+                  "type": "nominal",
+                  "title": "August nights for each January night"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "fontSize": 12,
+              "fontWeight": 600,
+              "color": "#111827"
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": [
+                  "Croatia",
+                  "Greece",
+                  "Montenegro",
+                  "Albania",
+                  "Bulgaria",
+                  "Italy",
+                  "France",
+                  "Luxembourg",
+                  "Slovenia",
+                  "Iceland",
+                  "Romania",
+                  "Denmark",
+                  "European Union",
+                  "Netherlands",
+                  "North Macedonia",
+                  "Ireland",
+                  "Portugal",
+                  "Spain",
+                  "Belgium",
+                  "Sweden",
+                  "Latvia",
+                  "Hungary",
+                  "Norway",
+                  "Germany",
+                  "Czechia",
+                  "Lithuania",
+                  "Poland",
+                  "Estonia",
+                  "Malta",
+                  "Slovakia",
+                  "Serbia",
+                  "Finland",
+                  "Austria"
+                ],
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 12,
+                  "labelLimit": 150,
+                  "ticks": false,
+                  "domain": false,
+                  "labelOverlap": false
+                }
+              },
+              "x": {
+                "field": "ch",
+                "type": "quantitative",
+                "axis": {
+                  "title": "August nights for each January night",
+                  "tickCount": 4,
+                  "grid": true
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    46
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
