@@ -20,7 +20,7 @@ Croatia's hotels, holiday homes and campsites are 40 times busier in August than
 - **Nights are not visitors.** Two people staying three nights make six.
 - **"Foreign" means living abroad**, whatever the passport.
 - **Some months are missing**: most of them in Switzerland, and many in France (winters up to 2009), Ireland (2019 among them), Malta and Bulgaria. Switzerland ends in June 2026 and Turkey in July. Months without a total are left out even if Eurostat has part of the figures.
-- **Some series start later: the EU total in 2011, Serbia in 2012, Albania in 2017, Turkey in 2018. The United Kingdom stops in 2020 and is left out.
+- **Some series start later**: the EU total in 2011, Serbia in 2012, Albania in 2017, Turkey in 2018. The United Kingdom stops in 2020 and is left out.
 
 ## Source and licence
 
