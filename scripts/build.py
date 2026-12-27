@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nights guests spend in hotels, holiday homes and campsites in 33 European countries, by month, from Eurostat
+"""Nights guests spend in hotels, holiday homes and campsites in 35 European countries, by month, from Eurostat
 (table tour_occ_nim).
 
 python3 scripts/build.py            fetch, save in archive/, build data/
